@@ -1,4 +1,4 @@
-# Thesis desk
+# Little Thesis House
 
 A writing app for a thesis, concept paper or research paper. Everything is in `index.html`. There is no build step.
 
