@@ -5,8 +5,11 @@ A one-page app that marks the passages in a paper that read as AI-written, expla
 ## What it does
 
 - Takes pasted text or a Word (.docx), PDF, .txt or .md file
-- Has Claude read the paper three times, and marks only what at least two readings agree on
+- Has Claude write its own short version on the same topic to compare with, then read the paper three times
+- Marks only what at least two readings agree on, then reviews each mark and removes weak ones
+- Shows the range of scores from the three readings
 - Can compare the paper with something you wrote yourself
+- Keeps a record of tests on papers whose author you know, to show how often it is right (saved in your browser only)
 - Humanize: suggests a rewrite for each marked passage, which you review before using
 - Copies the report or the revised paper
 
