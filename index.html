@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI writing check</title>
+<meta name="description" content="See which parts of a paper read as AI-written, and why. Works with English, Filipino and Taglish.">
+<meta property="og:title" content="AI writing check"><meta property="og:description" content="See which parts of a paper read as AI-written, and why."><meta property="og:type" content="website"><meta property="og:url" content="https://ampedrosasjc-oss.github.io/AIDETECTOR/"><meta property="og:image" content="https://ampedrosasjc-oss.github.io/AIDETECTOR/icon-512.png">
+<meta name="theme-color" content="#23705a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="claude:search" content="An AI writing detector for essays and papers, similar in idea to a Turnitin AI report. Paste text or open a Word, PDF or text file; Claude reads it several times, gives a percentage, and tapes notes beside marked passages, with rewrites on request. A test record shows how often it was right. Torn-paper collage look with a cut-paper owl in glasses.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Figtree:wght@400;600;700&family=Special+Elite&family=Source+Serif+4:opsz,wght@8..60,400&display=swap">
 <style>
@@ -33,7 +36,7 @@ nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-ite
 #owl .lid{transition:transform .5s}#owl[data-mood=calm] .lid{transform:translateY(-6px)}#owl[data-mood=alert] .lid{transform:translateY(-64px)}#owl[data-mood=unsure] .lid{transform:translateY(-34px)}
 @media(max-width:900px){.hero{display:block;min-height:0;padding:0 16px 34px}.hero>svg{position:static;width:calc(100% + 32px);margin:0 -16px;height:min(330px,64vw)}.slip{width:auto;margin-top:-34px;padding:26px 22px}}
 </style>
-<nav><h1>AI writing check</h1><div class="row"><label class="file">Open a file<input id="upload" type="file" accept=".docx,.pdf,.txt,.md"></label><button id="edit" type="button">Edit text</button><button id="clear" type="button">New paper</button><button class="main" id="check" type="button">Check this paper</button></div></nav>
+<nav><h1>AI writing check</h1><div class="row"><button id="install" type="button" hidden>Install app</button><label class="file">Open a file<input id="upload" type="file" accept=".docx,.pdf,.txt,.md"></label><button id="edit" type="button">Edit text</button><button id="clear" type="button">New paper</button><button class="main" id="check" type="button">Check this paper</button></div></nav>
 <section class="hero">
 <svg id="owl" viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="A cut-paper owl in round glasses holding a pencil">
 <defs><filter id="cut" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
@@ -107,7 +110,7 @@ mark{color:inherit;padding:.12em 0;cursor:pointer;-webkit-box-decoration-break:c
 <h2>Patterns counted in the text</h2><dl id="stats"></dl></div>
 <div class="card" style="--c:var(--c4)"><svg viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#snip)"><path d="M68 40q26-2 22 18t-26 16v-9q14 0 16-10t-12-6z" fill="#8a3b52"/><path d="M14 34h58l-6 54H22z" fill="#23705a"/><path d="M28 24q-7-8 0-18h6q-6 10 0 18zM48 24q-7-8 0-18h6q-6 10 0 18z" fill="#fffaf0"/><path d="M18 50h51l-1 11H19z" fill="#e9a92f"/></g></svg>
 <div id="human" hidden style="margin-bottom:22px"><h2>Signs of a human writer</h2><ul id="hlist"></ul></div>
-<h2>What this can’t tell you</h2><ul><li>The percentage is Claude’s judgement of style, not proof of who wrote the paper.</li><li>Human writing gets marked too, especially formal English from second-language writers.</li><li>It won’t match Turnitin’s score, and it doesn’t check for plagiarism.</li><li>Humanize rewrites with AI. It can’t promise a lower score anywhere, and your school may require you to say you used it.</li></ul></div>
+<h2>What this can’t tell you</h2><ul><li>On this website you can count writing patterns. The AI check and Humanize open in Claude, where you need to sign in.</li><li>The percentage is Claude’s judgement of style, not proof of who wrote the paper.</li><li>Human writing gets marked too, especially formal English from second-language writers.</li><li>It won’t match Turnitin’s score, and it doesn’t check for plagiarism.</li><li>Humanize rewrites with AI. It can’t promise a lower score anywhere, and your school may require you to say you used it.</li></ul></div>
 </div></section>
 <footer class="band tear" style="background:var(--kraft) var(--grain);margin-top:20px;font:17px/1.6 'Special Elite',monospace;text-align:center"><p>Drafts, notes and version history are better evidence of authorship than any score.</p></footer>
 <script>
@@ -263,8 +266,16 @@ ${flags.map((f,k)=>`${k}: sentences ${f.from} to ${f.to}`).join('\n')}
 Reply with JSON only: [{"k":<passage number>,"decision":"keep"|"weaken"|"drop","reason":"<one or two plain sentences to show the writer, naming the specific signs>"}]`;
 const span=(d,f)=>{const a=d.sents[f.from],z=d.sents[f.to];return[a.o,z.o+z.t.trimEnd().length]};
 const failed=e=>say(e?.code==='rate_limited'?'You’ve reached your Claude usage limit for now. Try again later.':e?.code==='not_granted'?'This page needs your permission to use Claude. Try again and allow it.':'That didn’t finish. Your text is still here, so try again.',true);
+const APP='https://claude.ai/artifact/6pirf3AsWojWfBbMEZL4fv';
+// On the website there is no Claude connection, so hand the paper over to the app on claude.ai
+async function handOff(){
+  let ok=false;try{await navigator.clipboard.writeText(S.text);ok=true}catch{}
+  say(ok?'Your paper is copied. ':'Copy your paper first. ');
+  const a=el('a','','Open the app in Claude');a.href=APP;a.target='_blank';a.rel='noopener';a.style.color='inherit';
+  $('status').append(a,', sign in, select New paper, then paste it and check.');$('status').scrollIntoView({block:'center'});
+}
 async function humanize(ks){
-  if(busy)return;busy=new AbortController();const sig=busy.signal;render();say('Getting ready…');
+  if(busy)return;if(!self.claude)return handOff();busy=new AbortController();const sig=busy.signal;render();say('Getting ready…');
   try{
     ask=ask||await self.claude?.use?.('sample');
     if(!ask){say('Claude isn’t available in this view. Open the page on claude.ai while signed in.',true);return}
@@ -315,6 +326,7 @@ async function check(){
   const text=S.text;
   const doc=parse(text);
   if(words(text)<50){say('Add at least 50 words first.',true);return}
+  if(!self.claude)return handOff();
   const was=S.editing;S.editing=true;busy=new AbortController();const sig=busy.signal;render();say('Getting ready…');
   try{
     ask=ask||await self.claude?.use?.('sample');
@@ -400,6 +412,30 @@ const start=d=>{if(d&&d.S)S={...S,...d.S};$('own').value=S.own;render()};
 render();
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({S}));
 if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
+}
+</script>
+<script type="module">
+// Desktop app: own icon inside the installed window, an install button elsewhere
+const icon=()=>{
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  const shape=(col,f)=>{x.fillStyle=col;x.beginPath();f();x.fill()},dot=(col,a,b,r)=>shape(col,()=>x.arc(a,b,r,0,7));
+  shape('#e9a92f',()=>x.roundRect(8,8,240,240,54));
+  const owl=()=>{x.moveTo(50,46);x.lineTo(98,70);x.quadraticCurveTo(128,62,158,70);x.lineTo(206,46);x.quadraticCurveTo(222,150,204,212);x.quadraticCurveTo(128,236,52,212);x.quadraticCurveTo(34,150,50,46)};
+  x.strokeStyle='#fbf4e6';x.lineWidth=12;x.lineJoin='round';x.beginPath();owl();x.stroke();shape('#23705a',owl);
+  shape('#f8efd9',()=>x.ellipse(128,200,46,28,0,0,7));
+  for(const a of[92,164]){dot('#2b2723',a,116,37);dot('#fffaf0',a,116,27);dot('#2b2723',a<128?a+5:a-5,120,14)}
+  shape('#d9583c',()=>{x.moveTo(114,142);x.lineTo(142,142);x.lineTo(128,170)});
+  return c.toDataURL('image/png');
+};
+const d=await self.claude?.use?.('desktop'),b=document.getElementById('install');
+if(d?.app?.dock)d.app.dock.setIcon(icon()).catch(()=>{});
+if(d?.install&&!d.fs){
+  const offer=s=>{
+    if(s==='opened'||s==='cancelled')return;
+    const open=s==='installed'&&d.install.open;b.hidden=!(open||s==='available');b.textContent=open?'Open app':'Install app';
+    b.onclick=()=>d.install[open?'open':'request']().then(offer,()=>{});
+  };
+  d.install.state().then(offer,()=>{});
 }
 </script>
 </body>

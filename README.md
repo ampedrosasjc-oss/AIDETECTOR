@@ -15,7 +15,8 @@ A one-page app that marks the passages in a paper that read as AI-written, expla
 
 ## Where it runs
 
-The check and Humanize use Claude through claude.ai, so they work only when the page is open there as an artifact. Opened from GitHub Pages or as a local file, the page shows the pattern counts, but those two features don't work.
+- **Website:** https://ampedrosasjc-oss.github.io/AIDETECTOR/ opens papers and counts writing patterns. The AI check and Humanize need Claude, so the site copies the paper and links to the app.
+- **Full app:** https://claude.ai/artifact/6pirf3AsWojWfBbMEZL4fv runs everything. It needs a Claude account.
 
 Everything is in `index.html`. There is no build step.
 
